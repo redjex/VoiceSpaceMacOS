@@ -1,0 +1,10 @@
+[package]
+name = "voicespace-engine"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+anyhow = "1"
+ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "download-binaries", "tls-native", "copy-dylibs", "api-31"] }
+serde = { version = "1", features = ["derive"] }
+symphonia = { version = "0.5", features = ["all"] }

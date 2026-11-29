@@ -1,0 +1,348 @@
+const ru = {
+  home: "Главная",
+  dictation: "Диктовка",
+  chat: "Live-чат",
+  import: "Импорт",
+  library: "Готовые",
+  models: "Модели",
+  settings: "Настройки",
+  account: "Аккаунт",
+  offline: "нет связи с сервером",
+
+  signUp: "Регистрация",
+  signInHint: "Вход открывается в браузере. Записи и расшифровки остаются на этом компьютере.",
+  waitingBrowser: "Завершите вход в браузере",
+  waitingBrowserHint: "После подтверждения вернитесь в приложение — оно продолжит само.",
+  cancel: "Отмена",
+  signOut: "Выйти",
+
+  heroTitle: "Расшифровка речи",
+  heroText: "Записывайте голос — приложение превратит его в текст и, если нужно, разделит спикеров. Всё работает на этом компьютере.",
+  try: "Попробовать",
+  dictationCardTitle: "Диктовка в любое окно",
+  dictationCardText: "Нажмите {hotkey} и говорите — текст печатается там, где стоит курсор. Второе нажатие останавливает запись.",
+  chatCardTitle: "Разговор по ролям",
+  chatCardText: "Запись встречи или интервью с разделением на спикеров.",
+  importCardTitle: "Аудиофайл в текст",
+  importCardText: "MP3, WAV, M4A, OGG, FLAC и другие форматы.",
+  privacy: "Безопасность",
+  privacyText: "Аудио и расшифровки хранятся только на этом компьютере и не отправляются на сервер. Интернет нужен для входа и загрузки моделей.",
+  faq: "Как пользоваться",
+  faqText: "1. Откройте «Модели» и скачайте модели речи или укажите папку с уже скачанными.\n2. Для быстрого ввода текста используйте «Диктовку», для разговоров — «Live-чат».\n3. Готовые записи можно прослушать, скопировать, сохранить в файл или расшифровать заново в разделе «Готовые».",
+  modelsNeededTitle: "Сначала скачайте модели",
+  modelsNeededText: "Для распознавания нужны модели речи ({size}). Они загружаются один раз.",
+  openModels: "Открыть «Модели»",
+
+  startRecording: "Начать запись",
+  stopRecording: "Остановить запись",
+  startDictation: "Начать диктовку",
+  stopDictation: "Готово",
+  processing: "Обработка…",
+  listening: "Слушаю…",
+  dictationEmpty: "Здесь появится текст",
+  dictationHint: "Нажмите кнопку или {hotkey} в любом окне",
+  hotkeyOff: "Горячая клавиша не задана",
+  copy: "Копировать",
+  copied: "Скопировано",
+  pasted: "Текст напечатан в активном окне",
+  clipboard: "Текст скопирован в буфер обмена",
+  noSpeech: "Речь не найдена",
+  recent: "Недавнее",
+  autoInsert: "Вставлять текст в активное окно",
+  autoInsertSub: "При диктовке по горячей клавише текст печатается там, где стоит курсор, по мере распознавания",
+  words: "слов: {count}",
+
+  speakersToggle: "Разделять спикеров",
+  speakersToggleSub: "Определять, кто говорит. Требует больше ресурсов",
+  chatEmpty: "Нажмите «Начать запись», и разговор появится здесь",
+  speech: "Речь",
+  speaker: "Спикер №{n}",
+  speakersMany: "Спикеры {n}",
+  speakerFailed: "Спикеров определить не удалось, текст сохранён",
+  savedToLibrary: "Запись сохранена в «Готовые»",
+  newChat: "Новый чат",
+
+  importTitle: "Импорт аудио",
+  importDrop: "Перетащите аудиофайл сюда",
+  importChoose: "Выбрать файл",
+  importHint: "Файл расшифровывается на этом компьютере. До 3 часов.",
+  importing: "Расшифровка",
+  stage_waiting: "Ожидание очереди…",
+  stage_decoding: "Чтение аудио",
+  stage_recognizing: "Распознавание речи",
+  stage_speakers: "Разделение спикеров",
+  stage_done: "Готово",
+  stage_error: "Ошибка",
+  stage_cancelled: "Отменено",
+  open: "Открыть",
+  audioFiles: "Аудио",
+
+  libraryEmptyTitle: "Здесь появятся ваши записи",
+  libraryEmptyText: "Разговоры, диктовки и импортированные файлы сохраняются сюда автоматически.",
+  all: "Все",
+  kind_chat: "Разговор",
+  kind_dictation: "Диктовка",
+  kind_import: "Импорт",
+  today: "Сегодня",
+  yesterday: "Вчера",
+  noText: "Без текста",
+  notTranscribed: "Не расшифровано",
+  speakersCount: "спикеров: {count}",
+  export: "Сохранить .txt",
+  retranscribe: "Расшифровать заново",
+  withSpeakers: "со спикерами",
+  delete: "Удалить",
+  deleteConfirm: "Удалить запись без возможности восстановления?",
+  rename: "Переименовать",
+  selectRecording: "Выберите запись слева",
+
+  modelsTitle: "Модели речи",
+  modelsReady: "Распознавание на устройстве готово",
+  modelsMissing: "Модели не установлены",
+  modelsAbout: "GigaAM v3 распознаёт русскую речь, Nemotron-3 размечает спикеров. Модели работают локально, аудио никуда не отправляется.",
+  download: "Скачать ({size})",
+  resume: "Продолжить загрузку ({size})",
+  fromFolder: "Указать папку с моделями",
+  fromFolderSub: "Если модели уже скачаны, выберите папку — файлы будут проверены и скопированы",
+  downloading: "Загрузка",
+  checking: "Проверка и копирование",
+  folder: "Папка",
+  mb: "{n} МБ",
+
+  appearance: "Оформление",
+  theme: "Тема",
+  themeDark: "Тёмная",
+  themeLight: "Светлая",
+  accent: "Цвет акцента",
+  background: "Цвет фона",
+  textSize: "Размер текста",
+  size0: "Мелкий",
+  size1: "Обычный",
+  size2: "Крупный",
+  size3: "Очень крупный",
+  animations: "Анимации",
+  animationsSub: "Плавные переходы и появление элементов",
+  language: "Язык интерфейса",
+  dictationSettings: "Диктовка и запись",
+  hotkey: "Горячая клавиша диктовки",
+  hotkeySub: "Работает в любом окне: первое нажатие начинает запись, второе — останавливает",
+  hotkeyPress: "Нажмите сочетание…",
+  hotkeyClear: "Сбросить",
+  hotkeyBusy: "Сочетание {hotkey} занято другой программой",
+  microphone: "Микрофон",
+  microphoneDefault: "По умолчанию",
+  about: "О приложении",
+  version: "Версия {version}",
+  legal: "Автоматическая расшифровка может содержать ошибки. Запись разговоров в разных странах регулируется по-разному: вы сами отвечаете за согласие собеседников. GigaAM v3 — MIT, Nemotron-3-Diarization — OpenMDW-1.1, ONNX Runtime — MIT.",
+
+  error: "Ошибка",
+  err_models_missing: "Сначала скачайте модели речи",
+  err_busy: "Уже идёт запись или обработка",
+  err_network_error: "Нет связи с сервером. Проверьте интернет и повторите",
+  err_provider_not_configured: "Этот способ входа сейчас недоступен",
+  err_expired: "Время входа истекло. Начните заново",
+  err_cancelled: "Вход отменён",
+  err_provider_failed: "Провайдер не подтвердил вход. Попробуйте ещё раз",
+  err_rate_limited: "Слишком много запросов. Подождите минуту",
+  err_storage_error: "Не удалось сохранить сессию",
+  err_browser_error: "Не удалось открыть браузер",
+  err_file_missing: "Файл не найден",
+  err_unauthorized: "Войдите в аккаунт, чтобы продолжить",
+};
+
+type Keys = keyof typeof ru;
+
+const en: Record<Keys, string> = {
+  home: "Home",
+  dictation: "Dictation",
+  chat: "Live chat",
+  import: "Import",
+  library: "Library",
+  models: "Models",
+  settings: "Settings",
+  account: "Account",
+  offline: "server unreachable",
+
+  signUp: "Sign up",
+  signInHint: "Sign-in opens in your browser. Recordings and transcripts stay on this computer.",
+  waitingBrowser: "Finish signing in in the browser",
+  waitingBrowserHint: "Once confirmed, come back to the app — it continues on its own.",
+  cancel: "Cancel",
+  signOut: "Sign out",
+
+  heroTitle: "Speech to text",
+  heroText: "Record your voice — the app turns it into text and can separate speakers. Everything runs on this computer.",
+  try: "Try it",
+  dictationCardTitle: "Dictate into any window",
+  dictationCardText: "Press {hotkey} and speak — the text is typed at the cursor. Press again to stop.",
+  chatCardTitle: "Conversation by speaker",
+  chatCardText: "Record a meeting or an interview with speaker separation.",
+  importCardTitle: "Audio file to text",
+  importCardText: "MP3, WAV, M4A, OGG, FLAC and other formats.",
+  privacy: "Privacy",
+  privacyText: "Audio and transcripts are stored only on this computer and are never uploaded. Internet is needed to sign in and download models.",
+  faq: "How to use",
+  faqText: "1. Open “Models” and download the speech models or point to a folder that already has them.\n2. Use “Dictation” for quick text input and “Live chat” for conversations.\n3. In “Library” you can play, copy, export or transcribe recordings again.",
+  modelsNeededTitle: "Download the models first",
+  modelsNeededText: "Recognition needs the speech models ({size}). They are downloaded once.",
+  openModels: "Open “Models”",
+
+  startRecording: "Start recording",
+  stopRecording: "Stop recording",
+  startDictation: "Start dictation",
+  stopDictation: "Done",
+  processing: "Processing…",
+  listening: "Listening…",
+  dictationEmpty: "Your text will appear here",
+  dictationHint: "Press the button or {hotkey} in any window",
+  hotkeyOff: "No shortcut set",
+  copy: "Copy",
+  copied: "Copied",
+  pasted: "Text typed into the active window",
+  clipboard: "Text copied to the clipboard",
+  noSpeech: "No speech found",
+  recent: "Recent",
+  autoInsert: "Paste text into the active window",
+  autoInsertSub: "While dictating with the shortcut, the text is typed at the cursor as it is recognized",
+  words: "words: {count}",
+
+  speakersToggle: "Separate speakers",
+  speakersToggleSub: "Detect who is speaking. Uses more resources",
+  chatEmpty: "Press “Start recording” and the conversation will appear here",
+  speech: "Speech",
+  speaker: "Speaker {n}",
+  speakersMany: "Speakers {n}",
+  speakerFailed: "Speakers could not be detected, the text is saved",
+  savedToLibrary: "Recording saved to “Library”",
+  newChat: "New chat",
+
+  importTitle: "Import audio",
+  importDrop: "Drop an audio file here",
+  importChoose: "Choose a file",
+  importHint: "The file is transcribed on this computer. Up to 3 hours.",
+  importing: "Transcribing",
+  stage_waiting: "Waiting in queue…",
+  stage_decoding: "Reading audio",
+  stage_recognizing: "Recognizing speech",
+  stage_speakers: "Separating speakers",
+  stage_done: "Done",
+  stage_error: "Error",
+  stage_cancelled: "Cancelled",
+  open: "Open",
+  audioFiles: "Audio",
+
+  libraryEmptyTitle: "Your recordings will appear here",
+  libraryEmptyText: "Conversations, dictations and imported files are saved here automatically.",
+  all: "All",
+  kind_chat: "Conversation",
+  kind_dictation: "Dictation",
+  kind_import: "Import",
+  today: "Today",
+  yesterday: "Yesterday",
+  noText: "No text",
+  notTranscribed: "Not transcribed",
+  speakersCount: "speakers: {count}",
+  export: "Save .txt",
+  retranscribe: "Transcribe again",
+  withSpeakers: "with speakers",
+  delete: "Delete",
+  deleteConfirm: "Delete this recording permanently?",
+  rename: "Rename",
+  selectRecording: "Select a recording on the left",
+
+  modelsTitle: "Speech models",
+  modelsReady: "On-device recognition is ready",
+  modelsMissing: "Models are not installed",
+  modelsAbout: "GigaAM v3 recognizes Russian speech, Nemotron-3 labels speakers. The models run locally; audio is never uploaded.",
+  download: "Download ({size})",
+  resume: "Resume download ({size})",
+  fromFolder: "Choose a folder with models",
+  fromFolderSub: "If the models are already downloaded, pick the folder — the files are verified and copied",
+  downloading: "Downloading",
+  checking: "Verifying and copying",
+  folder: "Folder",
+  mb: "{n} MB",
+
+  appearance: "Appearance",
+  theme: "Theme",
+  themeDark: "Dark",
+  themeLight: "Light",
+  accent: "Accent colour",
+  background: "Background",
+  textSize: "Text size",
+  size0: "Small",
+  size1: "Normal",
+  size2: "Large",
+  size3: "Extra large",
+  animations: "Animations",
+  animationsSub: "Smooth transitions and element entrances",
+  language: "Interface language",
+  dictationSettings: "Dictation and recording",
+  hotkey: "Dictation shortcut",
+  hotkeySub: "Works in any window: the first press starts recording, the second stops it",
+  hotkeyPress: "Press a shortcut…",
+  hotkeyClear: "Clear",
+  hotkeyBusy: "{hotkey} is taken by another program",
+  microphone: "Microphone",
+  microphoneDefault: "Default",
+  about: "About",
+  version: "Version {version}",
+  legal: "Automatic transcription can contain mistakes. Recording conversations is regulated differently across countries: you are responsible for consent. GigaAM v3 — MIT, Nemotron-3-Diarization — OpenMDW-1.1, ONNX Runtime — MIT.",
+
+  error: "Error",
+  err_models_missing: "Download the speech models first",
+  err_busy: "A recording or processing is already running",
+  err_network_error: "Cannot reach the server. Check your connection and retry",
+  err_provider_not_configured: "This sign-in method is unavailable right now",
+  err_expired: "Sign-in timed out. Start again",
+  err_cancelled: "Sign-in cancelled",
+  err_provider_failed: "The provider did not confirm the sign-in. Try again",
+  err_rate_limited: "Too many requests. Wait a minute",
+  err_storage_error: "Could not save the session",
+  err_browser_error: "Could not open the browser",
+  err_file_missing: "File not found",
+  err_unauthorized: "Sign in to continue",
+};
+
+let current: Record<Keys, string> = ru;
+export function setLanguage(language: string) { current = language === "en" ? en : ru; }
+
+export function t(key: Keys, values?: Record<string, string | number>) {
+  let text = current[key];
+  if (values) for (const [name, value] of Object.entries(values)) text = text.replace(`{${name}}`, String(value));
+  return text;
+}
+
+/** Backend error codes become readable text; anything else is shown as is. */
+export function errorText(error: unknown) {
+  const code = String(error);
+  const key = `err_${code}` as Keys;
+  if (key in current) return current[key];
+  if (code.startsWith("hotkey:")) return t("hotkeyBusy", { hotkey: "" }).replace("  ", " ");
+  return code;
+}
+
+export const megabytes = (bytes: number) => t("mb", { n: Math.ceil(bytes / 1_000_000) });
+
+export function duration(ms: number) {
+  const seconds = Math.floor(ms / 1000);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const hours = Math.floor(seconds / 3600);
+  return (hours ? `${hours}:${pad(Math.floor(seconds / 60) % 60)}` : `${Math.floor(seconds / 60)}`) + `:${pad(seconds % 60)}`;
+}
+
+export function day(timestamp: number) {
+  const date = new Date(timestamp);
+  const start = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const days = Math.round((start(new Date()) - start(date)) / 86_400_000);
+  if (days === 0) return t("today");
+  if (days === 1) return t("yesterday");
+  return date.toLocaleDateString(current === en ? "en" : "ru", { day: "numeric", month: "long", year: date.getFullYear() === new Date().getFullYear() ? undefined : "numeric" });
+}
+
+export const time = (timestamp: number) => new Date(timestamp).toLocaleTimeString(current === en ? "en" : "ru", { hour: "2-digit", minute: "2-digit" });
+
+export function speakerLabel(speaker: string) {
+  if (!speaker) return t("speech");
+  return speaker.includes("+") ? t("speakersMany", { n: speaker }) : t("speaker", { n: speaker });
+}
