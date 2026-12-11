@@ -8,6 +8,7 @@ import worldMap from "./assets/figma_world_map.png";
 import { errorText, megabytes, setLanguage, t } from "./i18n";
 import { Chat, Dictation, Import, Library, Models, SettingsPage } from "./pages";
 import { AppProvider, useApp, type Page } from "./state";
+import { shortcutLabel } from "./shortcuts";
 import { applyTheme } from "./theme";
 import { Button, Icon, Meter, Row } from "./ui";
 
@@ -22,7 +23,7 @@ function Gate({ hotkeyError }: { hotkeyError: string | null }) {
   const { auth, setAuth, fail, toast } = useApp();
   useEffect(() => {
     api.authRestore().then(setAuth).catch((error) => { setAuth({ status: "signedOut" }); if (String(error) !== "network_error") fail(error); });
-    if (hotkeyError) toast(t("hotkeyBusy", { hotkey: hotkeyError }));
+    if (hotkeyError) toast(t("hotkeyBusy", { hotkey: shortcutLabel(hotkeyError) }));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const waiting = auth?.status === "waiting";
   useEffect(() => {
@@ -235,7 +236,7 @@ function Home() {
         <button className="card tile" onClick={() => go("dictation")}>
           <span className="row-icon"><Icon name="keyboard" size={22} /></span>
           <b>{t("dictationCardTitle")}</b>
-          <small>{t("dictationCardText", { hotkey: settings.hotkey || "—" })}</small>
+          <small>{t("dictationCardText", { hotkey: shortcutLabel(settings.hotkey) || "—" })}</small>
         </button>
         <button className="card tile" onClick={() => go("chat")}>
           <span className="row-icon"><Icon name="users" size={22} /></span>
@@ -274,10 +275,12 @@ export function Overlay() {
   }, []);
   if (!session) return null;
   const recording = session.state === "recording";
+  const overlayError = session.error === "accessibility_permission" ? t("overlayAccessibility")
+    : session.error === "microphone_permission" ? t("overlayMicrophone") : session.error ? t("overlayError") : "";
   return (
     <div className={`overlay ${session.error ? "failed" : ""}`}>
       {session.error ? <Icon name="x" size={18} /> : <Meter level={level} active={recording} />}
-      <span>{session.error ? errorText(session.error) : recording ? t("listening") : t("processing")}</span>
+      <span title={session.error ? errorText(session.error) : undefined}>{session.error ? overlayError : recording ? t("listening") : t("processing")}</span>
     </div>
   );
 }

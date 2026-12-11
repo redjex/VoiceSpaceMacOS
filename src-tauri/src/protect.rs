@@ -1,5 +1,8 @@
-//! Encrypts small secrets for the current Windows user (DPAPI).
-use anyhow::{bail, Result};
+//! User-scoped secret storage: Keychain on macOS, DPAPI on Windows.
+use anyhow::Result;
+#[cfg(not(target_os = "macos"))]
+use anyhow::bail;
+use std::path::Path;
 
 #[cfg(windows)]
 fn crypt(data: &[u8], protect: bool) -> Result<Vec<u8>> {
@@ -21,8 +24,35 @@ fn crypt(data: &[u8], protect: bool) -> Result<Vec<u8>> {
     Ok(result)
 }
 
-#[cfg(not(windows))]
+#[cfg(not(any(windows, target_os = "macos")))]
 fn crypt(_: &[u8], _: bool) -> Result<Vec<u8>> { bail!("Secure storage is only implemented for Windows") }
 
+#[cfg(not(target_os = "macos"))]
 pub fn protect(data: &[u8]) -> Result<Vec<u8>> { crypt(data, true) }
+#[cfg(not(target_os = "macos"))]
 pub fn unprotect(data: &[u8]) -> Result<Vec<u8>> { crypt(data, false) }
+
+pub fn load(file: &Path) -> Result<Vec<u8>> {
+    #[cfg(target_os = "macos")]
+    { let _ = file; Ok(security_framework::passwords::get_generic_password("com.voicespace.desktop", "session")?) }
+    #[cfg(not(target_os = "macos"))]
+    { unprotect(&std::fs::read(file)?) }
+}
+
+pub fn save(file: &Path, data: &[u8]) -> Result<()> {
+    #[cfg(target_os = "macos")]
+    { let _ = file; security_framework::passwords::set_generic_password("com.voicespace.desktop", "session", data)?; }
+    #[cfg(not(target_os = "macos"))]
+    {
+        let tmp = file.with_extension("tmp");
+        std::fs::write(&tmp, protect(data)?)?;
+        std::fs::rename(tmp, file)?;
+    }
+    Ok(())
+}
+
+pub fn clear(file: &Path) {
+    #[cfg(target_os = "macos")]
+    { let _ = security_framework::passwords::delete_generic_password("com.voicespace.desktop", "session"); }
+    let _ = std::fs::remove_file(file);
+}

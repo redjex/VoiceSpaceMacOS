@@ -14,6 +14,7 @@ export interface Settings {
 }
 
 export interface ModelStatus { ready: boolean; totalBytes: number; remainingBytes: number; directory: string }
+export interface Permissions { macos: boolean; microphone: "notDetermined" | "granted" | "denied"; accessibility: boolean }
 export interface ModelsEvent { state: "running" | "done" | "error" | "cancelled"; completed: number; total: number; file: string; error: string | null; status: ModelStatus | null }
 
 export interface SessionInfo { state: "idle" | "recording" | "processing"; mode: "chat" | "dictation" | ""; speakers: boolean; fromHotkey: boolean; error: string | null }
@@ -54,7 +55,10 @@ export interface Bootstrap { settings: Settings; models: ModelStatus; session: S
 export const api = {
   bootstrap: () => invoke<Bootstrap>("bootstrap"),
   setSettings: (settings: Settings) => invoke<void>("settings_set", { settings }),
+  hotkeyCapture: (active: boolean) => invoke<void>("hotkey_capture", { active }),
   microphones: () => invoke<string[]>("microphones"),
+  privacySettings: (kind: "microphone" | "accessibility") => invoke<void>("privacy_settings", { kind }),
+  permissionsStatus: () => invoke<Permissions>("permissions_status"),
   modelsDownload: () => invoke<void>("models_download"),
   modelsImport: (folder: string) => invoke<void>("models_import", { folder }),
   modelsCancel: () => invoke<void>("models_cancel"),

@@ -4,5 +4,11 @@ src-tauri/target/
 src-tauri/gen/
 *.log
 .env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.p8
+.DS_Store
 build-models/
 shot*.png

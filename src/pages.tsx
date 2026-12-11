@@ -1,10 +1,11 @@
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { confirm, open, save } from "@tauri-apps/plugin-dialog";
-import { useEffect, useMemo, useState, type KeyboardEvent, type ReactNode } from "react";
-import { api, type Entry, type Job } from "./api";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { api, type Entry, type Job, type Permissions } from "./api";
 import { day, duration, megabytes, t, time } from "./i18n";
 import { useApp } from "./state";
+import { hotkeyFrom, shortcutLabel } from "./shortcuts";
 import { ACCENTS, TEXT_SCALE, toneBackground } from "./theme";
 import { Bubbles, Button, Icon, Meter, plainText, Progress, Row, Segmented, Switch, transcriptText } from "./ui";
 
@@ -42,13 +43,13 @@ export function Dictation() {
     <div className="page narrow">
       <header className="page-head">
         <h1>{t("dictation")}</h1>
-        <span className="chip"><Icon name="keyboard" size={16} />{settings.hotkey || t("hotkeyOff")}</span>
+        <span className="chip"><Icon name="keyboard" size={16} />{shortcutLabel(settings.hotkey) || t("hotkeyOff")}</span>
       </header>
       <ModelsGuard>
         <section className={`card dictation ${mine ? "live" : ""}`}>
           <div className="dictation-status">
             <Meter level={level.level} active={mine && session.state === "recording"} />
-            <span>{mine ? (session.state === "recording" ? `${t("listening")} ${duration(level.elapsedMs)}` : t("processing")) : finished ? (finished.text ? (finished.pasted ? t("pasted") : settings.autoInsert ? t("clipboard") : t("stage_done")) : t("noSpeech")) : t("dictationHint", { hotkey: settings.hotkey || "—" })}</span>
+            <span>{mine ? (session.state === "recording" ? `${t("listening")} ${duration(level.elapsedMs)}` : t("processing")) : finished ? (finished.text ? (finished.pasted ? t("pasted") : settings.autoInsert ? t("clipboard") : t("stage_done")) : t("noSpeech")) : t("dictationHint", { hotkey: shortcutLabel(settings.hotkey) || "—" })}</span>
             {text && <Button variant="ghost" size="small" icon="copy" onClick={() => copy(text)}>{t("copy")}</Button>}
           </div>
           <div className={`dictation-text ${text ? "" : "placeholder"}`}>{text || t("dictationEmpty")}</div>
@@ -348,28 +349,66 @@ export function Models() {
   );
 }
 
-function hotkeyFrom(event: KeyboardEvent) {
-  const code = event.code;
-  if (["ControlLeft", "ControlRight", "ShiftLeft", "ShiftRight", "AltLeft", "AltRight", "MetaLeft", "MetaRight"].includes(code)) return null;
-  const key = code.startsWith("Key") ? code.slice(3) : code.startsWith("Digit") ? code.slice(5) : code;
-  const parts = [event.ctrlKey && "Ctrl", event.altKey && "Alt", event.shiftKey && "Shift", event.metaKey && "Super"].filter(Boolean) as string[];
-  if (parts.length === 0 && !/^F\d+$/.test(key)) return null;
-  return [...parts, key].join("+");
-}
-
 export function SettingsPage({ avatar }: { avatar: ReactNode }) {
-  const { settings, update, auth, setAuth, version, session } = useApp();
+  const { settings, update, auth, setAuth, version, session, fail } = useApp();
   const [capturing, setCapturing] = useState(false);
+  const hotkeyButton = useRef<HTMLButtonElement>(null);
+  const captureActions = useRef({ update, fail });
+  captureActions.current = { update, fail };
   const [microphones, setMicrophones] = useState<string[]>([]);
+  const [permissions, setPermissions] = useState<Permissions | null>(null);
+  const [requesting, setRequesting] = useState(false);
   useEffect(() => { api.microphones().then(setMicrophones).catch(() => {}); }, []);
+  useEffect(() => {
+    let disposed = false;
+    const refresh = () => api.permissionsStatus().then((status) => { if (!disposed) setPermissions(status); }).catch(() => {});
+    void refresh();
+    const timer = window.setInterval(refresh, 1500);
+    window.addEventListener("focus", refresh);
+    return () => { disposed = true; window.clearInterval(timer); window.removeEventListener("focus", refresh); };
+  }, []);
+  const requestPermission = async (kind: "microphone" | "accessibility") => {
+    setRequesting(true);
+    try { await api.privacySettings(kind); setPermissions(await api.permissionsStatus()); }
+    catch (error) { fail(error); }
+    finally { setRequesting(false); }
+  };
   const user = auth?.status === "signedIn" ? auth.user : null;
   const leave = async () => { await api.authLogout().catch(() => {}); setAuth({ status: "signedOut" }); };
-  const capture = (event: KeyboardEvent) => {
-    event.preventDefault();
-    if (event.key === "Escape") { setCapturing(false); return; }
-    const hotkey = hotkeyFrom(event);
-    if (hotkey) { setCapturing(false); update({ hotkey }); }
-  };
+  useEffect(() => {
+    if (!capturing) return;
+    let disposed = false;
+    let ready = false;
+    let saving = false;
+    // Safari does not focus buttons on mouse clicks. Listen at the window level too,
+    // so modifier combinations do not depend on the button's default focus behavior.
+    hotkeyButton.current?.focus();
+    const suspend = api.hotkeyCapture(true).then(() => { ready = !disposed; }).catch((error) => {
+      if (!disposed) { captureActions.current.fail(error); setCapturing(false); }
+    });
+    const cancel = () => setCapturing(false);
+    const capture = (event: KeyboardEvent) => {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (event.key === "Escape") { cancel(); return; }
+      if (!ready || saving || event.repeat || event.isComposing) return;
+      const hotkey = hotkeyFrom(event);
+      if (!hotkey) return;
+      saving = true;
+      void captureActions.current.update({ hotkey }).then((saved) => {
+        saving = false;
+        if (!disposed && saved) setCapturing(false);
+      });
+    };
+    window.addEventListener("keydown", capture, true);
+    window.addEventListener("blur", cancel);
+    return () => {
+      disposed = true;
+      window.removeEventListener("keydown", capture, true);
+      window.removeEventListener("blur", cancel);
+      void suspend.then(() => api.hotkeyCapture(false)).catch((error) => captureActions.current.fail(error));
+    };
+  }, [capturing]);
   return (
     <div className="page narrow settings-page">
       <header className="page-head"><h1>{t("settings")}</h1></header>
@@ -380,13 +419,18 @@ export function SettingsPage({ avatar }: { avatar: ReactNode }) {
       </section>
 
       <h3 className="section">{t("dictationSettings")}</h3>
+      {permissions?.macos && <section className="card">
+        <Row icon="mic" title={t("macMicrophone")} sub={t("macMicrophoneSub")} right={permissions.microphone === "granted" ? <span className="chip">{t("permissionGranted")}</span> : <Button size="small" disabled={requesting} onClick={() => requestPermission("microphone")}>{t("permissionAllow")}</Button>} />
+        <hr />
+        <Row icon="keyboard" title={t("macAccessibility")} sub={t("macAccessibilitySub")} right={permissions.accessibility ? <span className="chip">{t("permissionGranted")}</span> : <Button size="small" disabled={requesting} onClick={() => requestPermission("accessibility")}>{t("permissionAllow")}</Button>} />
+      </section>}
       <section className="card">
         <Row icon="keyboard" title={t("hotkey")} sub={t("hotkeySub")} right={
           <span className="hotkey">
-            <button className={`chip key ${capturing ? "active" : ""}`} onClick={() => setCapturing(true)} onKeyDown={capturing ? capture : undefined} onBlur={() => setCapturing(false)}>
-              {capturing ? t("hotkeyPress") : settings.hotkey || t("hotkeyOff")}
+            <button ref={hotkeyButton} type="button" aria-pressed={capturing} disabled={session.state !== "idle"} className={`chip key ${capturing ? "active" : ""}`} onClick={(event) => { event.currentTarget.focus(); setCapturing(true); }} onBlur={() => setCapturing(false)}>
+              {capturing ? t("hotkeyPress") : shortcutLabel(settings.hotkey) || t("hotkeyOff")}
             </button>
-            {settings.hotkey && <Button variant="ghost" size="small" icon="x" aria-label={t("hotkeyClear")} onClick={() => update({ hotkey: "" })} />}
+            {settings.hotkey && <Button variant="ghost" size="small" icon="x" disabled={session.state !== "idle"} aria-label={t("hotkeyClear")} onClick={() => update({ hotkey: "" })} />}
           </span>} />
         <hr />
         <Row icon="copy" title={t("autoInsert")} sub={t("autoInsertSub")} right={<Switch label={t("autoInsert")} checked={settings.autoInsert} onChange={(autoInsert) => update({ autoInsert })} />} />

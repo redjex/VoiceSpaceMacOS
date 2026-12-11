@@ -95,9 +95,16 @@ fn paste(contents: &str) -> Result<()> {
     std::thread::sleep(Duration::from_millis(120));
     let mut enigo = Enigo::new(&Settings::default())?;
     release_modifiers(&mut enigo);
-    enigo.key(Key::Control, Direction::Press)?;
+    let modifier = if cfg!(target_os = "macos") { Key::Meta } else { Key::Control };
+    enigo.key(modifier, Direction::Press)?;
+    // Physical ANSI V on macOS: Unicode lookup depends on the active (often Russian) layout.
+    #[cfg(target_os = "macos")]
+    let pressed = enigo.raw(9, Direction::Click);
+    #[cfg(windows)]
     let pressed = enigo.key(Key::V, Direction::Click);
-    enigo.key(Key::Control, Direction::Release)?;
+    #[cfg(not(any(target_os = "macos", windows)))]
+    let pressed = enigo.key(Key::Unicode('v'), Direction::Click);
+    enigo.key(modifier, Direction::Release)?;
     Ok(pressed?)
 }
 
@@ -115,6 +122,16 @@ pub fn start(app: &AppHandle, mode: &str, speakers: bool, from_hotkey: bool) -> 
     if mode != "chat" && mode != "dictation" { return Err("invalid_request".into()) }
     state.auth.owner()?;
     if !models::ready(&state.models_dir()) { return Err("models_missing".into()) }
+    if mode == "dictation" && state.settings().auto_insert && !crate::platform::accessibility() {
+        if !crate::platform::request_accessibility() {
+            let _ = crate::platform::open_privacy(app, "accessibility");
+            return Err("accessibility_permission".into());
+        }
+    }
+    if let Err(error) = crate::platform::microphone() {
+        let _ = crate::platform::open_privacy(app, "microphone");
+        return Err(text(error));
+    }
     let pcm = {
         let mut session = state.session.lock().unwrap();
         if session.is_some() { return Err("busy".into()) }
@@ -245,7 +262,9 @@ pub fn toggle_dictation(app: &AppHandle) {
 }
 
 #[tauri::command]
-pub fn session_start(app: AppHandle, mode: String, speakers: bool) -> Result<(), String> { start(&app, &mode, speakers, false) }
+pub async fn session_start(app: AppHandle, mode: String, speakers: bool) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || start(&app, &mode, speakers, false)).await.map_err(text)?
+}
 #[tauri::command]
 pub fn session_stop(app: AppHandle) { stop(&app, false) }
 #[tauri::command]

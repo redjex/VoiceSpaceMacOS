@@ -2,7 +2,7 @@
 name = "voicespace"
 version = "0.1.0"
 edition = "2021"
-description = "VoiceSpace for Windows"
+description = "VoiceSpace desktop"
 
 [lib]
 name = "voicespace_lib"
@@ -13,7 +13,7 @@ tauri-build = { version = "2", features = [] }
 
 [dependencies]
 voicespace-engine = { path = "engine" }
-tauri = { version = "2", features = ["protocol-asset"] }
+tauri = { version = "2", features = ["protocol-asset", "macos-private-api"] }
 tauri-plugin-dialog = "2"
 tauri-plugin-global-shortcut = "2"
 tauri-plugin-opener = "2"
@@ -32,6 +32,12 @@ arboard = "3"
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_Security_Cryptography"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+security-framework = "3"
+core-foundation = "0.10"
+objc = "0.2"
+block = "0.1"
 
 [workspace]
 members = ["engine"]

@@ -1,5 +1,6 @@
 mod auth;
 mod models;
+mod platform;
 mod protect;
 mod recorder;
 mod session;
@@ -35,7 +36,7 @@ pub struct Settings {
 impl Default for Settings {
     fn default() -> Self {
         Self { light: false, accent: 0, tone: 0, text: 1, animations: true, language: "ru".into(), speakers: false,
-            hotkey: "Ctrl+Shift+Space".into(), auto_insert: true, microphone: String::new() }
+            hotkey: if cfg!(target_os = "macos") { "Super+Shift+Space" } else { "Ctrl+Shift+Space" }.into(), auto_insert: true, microphone: String::new() }
     }
 }
 
@@ -96,7 +97,7 @@ fn bootstrap(app: AppHandle, state: State<AppState>) -> Bootstrap {
 #[tauri::command]
 fn settings_set(app: AppHandle, state: State<AppState>, settings: Settings) -> Result<(), String> {
     let previous = state.settings();
-    if previous.hotkey != settings.hotkey {
+    if previous.hotkey != settings.hotkey || (!settings.hotkey.is_empty() && !app.global_shortcut().is_registered(settings.hotkey.as_str())) {
         if let Err(error) = apply_hotkey(&app, &settings.hotkey) {
             let _ = apply_hotkey(&app, &previous.hotkey);
             return Err(error);
@@ -109,7 +110,32 @@ fn settings_set(app: AppHandle, state: State<AppState>, settings: Settings) -> R
 }
 
 #[tauri::command]
+fn hotkey_capture(app: AppHandle, state: State<AppState>, active: bool) -> Result<(), String> {
+    if active { app.global_shortcut().unregister_all().map_err(text) }
+    else { apply_hotkey(&app, &state.settings().hotkey) }
+}
+
+#[tauri::command]
 fn microphones() -> Vec<String> { recorder::devices() }
+
+#[tauri::command]
+async fn privacy_settings(app: AppHandle, kind: String) -> Result<(), String> {
+    blocking(move || {
+        match kind.as_str() {
+            "accessibility" => {
+                if !platform::request_accessibility() { platform::open_privacy(&app, &kind)?; }
+            }
+            "microphone" => {
+                if platform::microphone().is_err() { platform::open_privacy(&app, &kind)?; }
+            }
+            _ => return Err("invalid_request".into()),
+        }
+        Ok(())
+    }).await
+}
+
+#[tauri::command]
+fn permissions_status() -> platform::Permissions { platform::permissions() }
 
 #[derive(Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -231,7 +257,10 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_global_shortcut::Builder::new().with_handler(|app, _, event| {
-            if event.state() == ShortcutState::Pressed { session::toggle_dictation(app) }
+            if event.state() == ShortcutState::Pressed {
+                let app = app.clone();
+                std::thread::spawn(move || session::toggle_dictation(&app));
+            }
         }).build())
         .setup(|app| {
             let dir = app.path().app_data_dir()?;
@@ -251,7 +280,7 @@ pub fn run() {
             if window.label() == "main" && matches!(event, tauri::WindowEvent::Destroyed) { window.app_handle().exit(0) }
         })
         .invoke_handler(tauri::generate_handler![
-            bootstrap, settings_set, microphones, models_status, models_download, models_import, models_cancel,
+            bootstrap, settings_set, hotkey_capture, microphones, privacy_settings, permissions_status, models_status, models_download, models_import, models_cancel,
             auth_begin, auth_restore, auth_logout, avatar,
             recordings_list, recordings_delete, recordings_rename, recordings_audio, export_text, copy_text,
             session::session_start, session::session_stop, session::session_cancel,

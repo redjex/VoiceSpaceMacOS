@@ -1,5 +1,5 @@
 //! Browser sign-in against the VoiceSpace auth server (S256 challenge, polling exchange).
-//! Provider secrets never enter the application; the session token is kept DPAPI-protected.
+//! Provider secrets never enter the application; sessions use OS-protected storage.
 use anyhow::{anyhow, Result};
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
 use serde::{Deserialize, Serialize};
@@ -70,21 +70,19 @@ impl Auth {
     pub fn new(root: &Path) -> Self { Self { file: root.join("session.bin"), lock: std::sync::Mutex::new(()) } }
 
     fn load(&self) -> Saved {
-        std::fs::read(&self.file).ok().and_then(|b| crate::protect::unprotect(&b).ok())
+        crate::protect::load(&self.file).ok()
             .and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default()
     }
 
     fn save(&self, saved: &Saved) -> std::result::Result<(), String> {
         let write = || -> Result<()> {
-            let tmp = self.file.with_extension("tmp");
-            std::fs::write(&tmp, crate::protect::protect(&serde_json::to_vec(saved)?)?)?;
-            std::fs::rename(tmp, &self.file)?;
+            crate::protect::save(&self.file, &serde_json::to_vec(saved)?)?;
             Ok(())
         };
         write().map_err(|_| "storage_error".to_string())
     }
 
-    fn clear(&self) { let _ = std::fs::remove_file(&self.file); }
+    fn clear(&self) { crate::protect::clear(&self.file); }
 
     /// Storage owner: the signed-in account id. Nothing is recorded or stored without an account.
     pub fn owner(&self) -> std::result::Result<String, String> {

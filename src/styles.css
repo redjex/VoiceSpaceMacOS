@@ -270,6 +270,8 @@ html.overlay-window, html.overlay-window body { background: transparent; }
 .overlay { height: 100%; display: flex; align-items: center; justify-content: center; gap: .75rem; padding: 0 1.25rem; margin: 6px; height: calc(100% - 12px); border-radius: 999px; background: var(--dock); border: 1px solid var(--stroke); font-weight: 600; animation: pop .25s var(--ease); }
 .overlay span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .overlay.failed { color: var(--danger); }
+.overlay.failed { gap: .5rem; padding: 0 .75rem; font-size: 12px; }
+.overlay.failed > svg { flex-shrink: 0; }
 
 @media (max-width: 1080px) {
   .sidebar { width: 4.25rem; padding-inline: .625rem; }

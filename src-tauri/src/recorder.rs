@@ -22,6 +22,7 @@ pub fn devices() -> Vec<String> {
 
 impl Recorder {
     pub fn start(device: Option<String>) -> Result<Self> {
+        crate::platform::microphone()?;
         let pcm = LivePcm::new();
         let level = Arc::new(AtomicU32::new(0));
         let (stop, stopped) = mpsc::channel::<()>();

@@ -1,0 +1,3 @@
+[env]
+# Match the prebuilt ONNX Runtime archive, including standalone engine tests/examples.
+MACOSX_DEPLOYMENT_TARGET = { value = "13.4", force = false }

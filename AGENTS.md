@@ -1,4 +1,11 @@
-# VoiceSpace для Windows: заметки для агента
+# VoiceSpace для macOS: заметки для агента
+
+Эта рабочая копия — перенос VoiceSpacePC на macOS. Актуальные команды и ручная приёмка — в `README.md`.
+`npm run build:mac` создаёт `.app` и `.dmg`; обычный `tauri build` — только `.app`. Windows NSIS вынесен в `src-tauri/tauri.windows.conf.json`.
+На macOS сессия хранится в Keychain (`protect.rs`), privacy API — в `platform.rs`, описания микрофона и entitlements — в plist рядом с Cargo.toml.
+Не меняйте веса, SHA-256 и алгоритмы распознавания ради переноса платформы. Ниже сохранены исходные заметки Windows/Android; Windows-пути и DPAPI относятся только к Windows.
+
+# Исходные заметки VoiceSpace для Windows
 
 Этот репозиторий — приложение для ПК (Tauri 2: ядро на Rust, интерфейс на React + TypeScript). Android-проект,
 сервер и замеры лежат отдельно в `F:\Project\VoiceSpace`; его заметки сохранены ниже без изменений.
